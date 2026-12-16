@@ -49,6 +49,28 @@ class McpControllerTest {
     }
 
     @Test
+    void consultarDisponibilidadDevuelveLosEspaciosDeLaSede() throws Exception {
+        llamar("tools/call", "{\"name\":\"consultar_disponibilidad\",\"arguments\":{\"sede\":\"LIMA-CENTRO\"}}")
+                .andExpect(jsonPath("$.result.isError").value(false))
+                .andExpect(jsonPath("$.result.content[0].text").value(containsString("\"capacidad\":50")))
+                .andExpect(jsonPath("$.result.content[0].text").value(containsString("\"ocupados\":3")))
+                .andExpect(jsonPath("$.result.content[0].text").value(containsString("\"libres\":47")));
+    }
+
+    @Test
+    void registrarSalidaDevuelveElResultadoDelCierre() throws Exception {
+        llamar("tools/call", "{\"name\":\"registrar_salida\",\"arguments\":{\"placa\":\"ABC-123\"}}")
+                .andExpect(jsonPath("$.result.isError").value(false))
+                .andExpect(jsonPath("$.result.content[0].text").value(containsString("\"placa\":\"ABC-123\"")))
+                .andExpect(jsonPath("$.result.content[0].text").value(containsString("\"sede\":\"LIMA-CENTRO\"")))
+                .andExpect(jsonPath("$.result.content[0].text").value(containsString("\"minutos\":130")))
+                .andExpect(jsonPath("$.result.content[0].text").value(containsString("\"monto\":12.00")));
+
+        llamar("tools/call", "{\"name\":\"registrar_salida\",\"arguments\":{\"placa\":\"ABC-123\"}}")
+                .andExpect(jsonPath("$.result.isError").value(true));
+    }
+
+    @Test
     void unOrigenExternoRecibe403() throws Exception {
         mvc.perform(post("/mcp").header("Origin", "https://evil.example").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"ping\"}"))

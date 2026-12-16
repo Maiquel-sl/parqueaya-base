@@ -9,7 +9,6 @@ import org.springframework.stereotype.Component;
 import java.util.Map;
 
 // TODO RN-2: crea ConsultarDisponibilidadTool en este paquete (consultar_disponibilidad, solo lectura)
-// TODO RN-3: crea RegistrarSalidaTool en este paquete (registrar_salida, modifica datos)
 // Puedes pedirlas en el chat con el skill /nueva-tool-mcp que ya trae el proyecto.
 
 /** Tool de ejemplo: publica el caso de uso ListarSedesUseCase. */

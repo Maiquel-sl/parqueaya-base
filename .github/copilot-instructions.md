@@ -1,0 +1,26 @@
+# Instrucciones para el microservicio ParqueaYa
+
+- Mantener la arquitectura hexagonal:
+  - `domain` contiene modelos, puertos y reglas de negocio.
+  - `domain` no debe importar Spring (`org.springframework`) ni Jakarta (`jakarta.*`).
+  - `application/service` implementa los casos de uso definidos en `domain/port/in`.
+  - Los puertos de salida se implementan en `infrastructure/adapter/out`.
+- Los adaptadores de entrada (`infrastructure/adapter/in`) deben llamar a casos de uso de `domain/port/in`.
+  - Los controladores REST deben usar puertos de entrada, no implementar reglas de negocio ni acceder directamente a repositories.
+  - Los DTO y mappers pertenecen al adaptador REST; no se deben exponer entidades o reglas del dominio como contratos HTTP.
+- Para crear una tool MCP:
+  - Crear una clase `@Component` en `infrastructure/adapter/in/mcp/tools`.
+  - Implementar `McpTool`.
+  - Definir nombre, descripción, esquema de entrada, nivel de lectura y la ejecución.
+  - Inyectar el caso de uso correspondiente de `domain/port/in`.
+  - No modificar `McpController`; las tools se registran automáticamente mediante inyección de todas las implementaciones de `McpTool`.
+  - Usar `soloLectura()` como `true` solo para operaciones que no modifican datos.
+- Para montos monetarios:
+  - Usar `java.math.BigDecimal`; no usar `double`, `float` ni operaciones aritméticas con decimales flotantes.
+  - Construir constantes monetarias desde texto, por ejemplo `new BigDecimal("4.00")`.
+  - Representar y validar montos con exactamente 2 decimales mediante `setScale(2, RoundingMode...)` cuando sea necesario.
+  - Comparar valores monetarios con `compareTo`, no con `equals` ni `==`.
+- Antes de modificar código:
+  - Revisar el patrón, los puertos y los tests existentes.
+  - Mantener Java 17 y las convenciones actuales del proyecto.
+  - Añadir o ajustar tests unitarios o de adaptador para cambios de comportamiento.
